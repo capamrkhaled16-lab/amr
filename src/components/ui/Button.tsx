@@ -12,9 +12,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-br from-[#e7c75d] to-[#b88a1d] hover:from-[#f4d878] hover:to-[#d4af37] text-[#111] shadow-lg shadow-black/35 border border-[#f4d878]/35',
+    'bg-gradient-to-br from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-[#02100a] shadow-lg shadow-emerald-900/30 border border-emerald-300/30',
   secondary:
-    'glass-light hover:bg-[#d4af37]/10 text-slate-200 border border-white/[0.08] hover:border-[#d4af37]/30',
+    'glass-light hover:bg-emerald-500/10 text-slate-200 border border-white/[0.08] hover:border-emerald-500/30',
   danger:
     'bg-gradient-to-br from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 text-white shadow-lg shadow-red-900/30 border border-red-400/15',
   warning:

@@ -240,15 +240,15 @@ export default function GlobalSearch({ onNavigate }: Props) {
                         onClick={() => openPreview(s)}
                         className={`px-3 py-2.5 flex flex-col gap-2 transition cursor-pointer ${
                           isSelected
-                            ? 'bg-[#d4af37]/15 border-l-2 border-[#d4af37] ring-1 ring-[#d4af37]/30'
+                            ? 'bg-emerald-500/15 border-l-2 border-emerald-500 ring-1 ring-emerald-500/30'
                             : i === highlight
-                              ? 'bg-[#d4af37]/10 border-l-2 border-[#d4af37]'
+                              ? 'bg-emerald-500/10 border-l-2 border-emerald-500'
                               : 'hover:bg-white/5'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold flex-shrink-0 transition ${
-                            isSelected || i === highlight ? 'bg-[#d4af37]/20 text-[#e5c65a]' : 'bg-emerald-500/15 text-emerald-400'
+                            isSelected || i === highlight ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-500/15 text-emerald-400'
                           }`}>
                             {s.name.charAt(0)}
                           </div>

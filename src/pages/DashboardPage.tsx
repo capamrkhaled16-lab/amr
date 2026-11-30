@@ -924,7 +924,7 @@ export default function DashboardPage() {
             <div className="px-3 pt-3 pb-1">
               <button
                 onClick={() => setGroupSwitcherOpen((v) => !v)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition ${groupSwitcherOpen ? 'bg-[#d4af37]/15 text-white' : 'glass-light text-slate-400 hover:text-white hover:bg-white/5'}`}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition ${groupSwitcherOpen ? 'bg-emerald-500/15 text-white' : 'glass-light text-slate-400 hover:text-white hover:bg-white/5'}`}
               >
                 <span className="flex items-center gap-2"><UsersRound size={14} /> كل المجموعات</span>
                 <ChevronLeft size={14} className={`transition-transform ${groupSwitcherOpen ? '-rotate-90' : ''}`} />
@@ -983,11 +983,11 @@ export default function DashboardPage() {
                   >
                     <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
                       isActive
-                        ? 'bg-[#d4af37]/15 text-[#d4af37]'
+                        ? 'bg-emerald-500/15 text-emerald-400'
                         : 'text-slate-500'
                     }`}>{t.icon}</span>
                     <span className="truncate">{t.label}</span>
-                    {isActive && <span className="mr-auto w-1 h-1 rounded-full bg-[#d4af37]/70" />}
+                    {isActive && <span className="mr-auto w-1 h-1 rounded-full bg-emerald-400/70" />}
                   </button>
                 </div>
               );
