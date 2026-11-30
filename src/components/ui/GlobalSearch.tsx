@@ -167,7 +167,7 @@ export default function GlobalSearch({ onNavigate }: Props) {
         <div className="relative group">
           <Search
             size={14}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none transition-colors group-focus-within:text-emerald-400"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-300 pointer-events-none transition-colors group-focus-within:text-silver-300"
           />
           <input
             ref={inputRef}
@@ -177,7 +177,7 @@ export default function GlobalSearch({ onNavigate }: Props) {
             onKeyDown={onKeyDown}
             onFocus={() => { if (results.length > 0) setOpen(true); }}
             placeholder="ابحث بالاسم أو الرقم..."
-            className="w-full bg-white/[0.03] border border-white/[0.06] rounded-full py-1.5 pr-8 pl-7 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/40 focus:bg-white/[0.06] focus:ring-2 focus:ring-emerald-500/15 transition-all"
+            className="w-full bg-white/[0.03] border border-white/[0.06] rounded-full py-1.5 pr-8 pl-7 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-silver-400/40 focus:bg-white/[0.06] focus:ring-2 focus:ring-silver-400/15 transition-all"
           />
           {query && (
             <button
@@ -216,7 +216,7 @@ export default function GlobalSearch({ onNavigate }: Props) {
                   </div>
                   <button
                     onClick={() => runSearch(query, true)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition"
+                    className="px-3 py-1.5 rounded-lg bg-primary-400/15 hover:bg-primary-400/25 text-silver-200 text-xs font-bold transition"
                   >
                     إعادة المحاولة
                   </button>
@@ -256,7 +256,7 @@ export default function GlobalSearch({ onNavigate }: Props) {
                             <p className="text-xs text-white font-semibold truncate">{s.name}</p>
                             <div className="flex items-center gap-1.5 text-[9px] text-slate-400 mt-0.5 flex-wrap">
                               {s.stage_name && (
-                                <span className="flex items-center gap-0.5 text-emerald-300/70">
+                                <span className="flex items-center gap-0.5 text-silver-300/70">
                                   <BookOpen size={8} /> {s.stage_name}
                                 </span>
                               )}

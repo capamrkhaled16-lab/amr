@@ -876,7 +876,7 @@ export default function DashboardPage() {
           <button onClick={() => setFocusMode(true)} className="p-2.5 rounded-xl hover:bg-white/10 text-amber-400 transition active:scale-90 min-w-[40px] min-h-[40px] flex items-center justify-center" title="وضع التركيز">
             <Maximize2 size={20} />
           </button>
-          <button onClick={() => setSidebarOpen(true)} className="p-2.5 rounded-xl hover:bg-white/10 text-emerald-400 transition active:scale-90 min-w-[40px] min-h-[40px] flex items-center justify-center">
+          <button onClick={() => setSidebarOpen(true)} className="p-2.5 rounded-xl hover:bg-white/10 text-silver-400 transition active:scale-90 min-w-[40px] min-h-[40px] flex items-center justify-center">
             <Menu size={20} />
           </button>
         </div>
@@ -924,7 +924,7 @@ export default function DashboardPage() {
             <div className="px-3 pt-3 pb-1">
               <button
                 onClick={() => setGroupSwitcherOpen((v) => !v)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition ${groupSwitcherOpen ? 'bg-emerald-500/15 text-white' : 'glass-light text-slate-400 hover:text-white hover:bg-white/5'}`}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition ${groupSwitcherOpen ? 'bg-primary-400/15 text-white' : 'glass-light text-slate-400 hover:text-white hover:bg-white/5'}`}
               >
                 <span className="flex items-center gap-2"><UsersRound size={14} /> كل المجموعات</span>
                 <ChevronLeft size={14} className={`transition-transform ${groupSwitcherOpen ? '-rotate-90' : ''}`} />
@@ -983,11 +983,11 @@ export default function DashboardPage() {
                   >
                     <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all ${
                       isActive
-                        ? 'bg-emerald-500/15 text-emerald-400'
+                        ? 'bg-primary-400/15 text-silver-300'
                         : 'text-slate-500'
                     }`}>{t.icon}</span>
                     <span className="truncate">{t.label}</span>
-                    {isActive && <span className="mr-auto w-1 h-1 rounded-full bg-emerald-400/70" />}
+                    {isActive && <span className="mr-auto w-1 h-1 rounded-full bg-silver-400/70" />}
                   </button>
                 </div>
               );
@@ -1079,17 +1079,17 @@ export default function DashboardPage() {
 
                   {/* Instant group summary */}
                   {selectedGroup && (
-                    <div className="glass-light rounded-2xl p-5 border border-emerald-500/20">
+                    <div className="glass-light rounded-2xl p-5 border border-silver-400/20">
                       <h4 className="text-sm font-bold text-white mb-3 text-center">ملخص المجموعة: {selectedGroup.name}</h4>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
                         <SummaryBox label="إجمالي الطلاب" value={`${groupStats.totalStudents} طالب`} color="text-white" />
                         {isMaster ? (
                           <>
-                            <SummaryBox label="دفع كامل" value={`${groupStats.fullyPaid} طالب`} color="text-emerald-400" />
+                            <SummaryBox label="دفع كامل" value={`${groupStats.fullyPaid} طالب`} color="text-silver-300" />
                             <SummaryBox label="متبقي / جزئي" value={`${groupStats.partialPaid} طالب`} color="text-amber-400" />
-                            <button onClick={openGroupPayments} className="glass-light rounded-xl p-3 hover:bg-emerald-500/10 transition cursor-pointer text-right" title="عرض تفاصيل الحركات">
+                            <button onClick={openGroupPayments} className="glass-light rounded-xl p-3 hover:bg-silver-600/10 transition cursor-pointer text-right" title="عرض تفاصيل الحركات">
                               <span className="text-[10px] text-slate-400 block mb-1">المبلغ المحصل (انقر للتفاصيل)</span>
-                              <span className="text-base font-bold text-emerald-400">{formatCurrency(groupStats.collected)} ج.م</span>
+                              <span className="text-base font-bold text-silver-300">{formatCurrency(groupStats.collected)} ج.م</span>
                             </button>
                           </>
                         ) : (
@@ -1203,13 +1203,13 @@ export default function DashboardPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => setGradesTab('center')}
-                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${gradesTab === 'center' ? 'bg-emerald-600 text-white' : 'glass-light text-slate-400'}`}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${gradesTab === 'center' ? 'bg-primary-500 text-white' : 'glass-light text-slate-400'}`}
                       >
                         درجات السنتر
                       </button>
                       <button
                         onClick={() => setGradesTab('online')}
-                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${gradesTab === 'online' ? 'bg-emerald-600 text-white' : 'glass-light text-slate-400'}`}
+                        className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${gradesTab === 'online' ? 'bg-primary-500 text-white' : 'glass-light text-slate-400'}`}
                       >
                         الامتحانات الإلكترونية
                       </button>
@@ -1530,12 +1530,12 @@ export default function DashboardPage() {
             <>
               <div className="glass-light rounded-xl p-3 text-center mb-2">
                 <p className="text-xs text-slate-400">إجمالي المحصل للمجموعة</p>
-                <p className="text-xl font-black text-emerald-400">{formatCurrency(groupPayments.reduce((s, p) => s + (p.amount ?? 0), 0))} ج.م</p>
+                <p className="text-xl font-black text-silver-300">{formatCurrency(groupPayments.reduce((s, p) => s + (p.amount ?? 0), 0))} ج.م</p>
               </div>
               {groupPayments.map((p) => (
                 <div key={p.id} className="glass-light rounded-xl p-3 flex items-center justify-between">
                   <div className="min-w-0">
-                    <p className="font-bold text-emerald-400 text-sm">{formatCurrency(p.amount)} ج.م</p>
+                    <p className="font-bold text-silver-300 text-sm">{formatCurrency(p.amount)} ج.م</p>
                     <p className="text-xs text-slate-400 mt-0.5">{p.student_name ?? 'طالب'}</p>
                     <p className="text-[10px] text-slate-500 mt-0.5">{p.payment_date}{p.recorded_by ? ` • سجّلها: ${p.recorded_by}` : ''}</p>
                     {p.note && <p className="text-xs text-slate-500 mt-0.5">{p.note}</p>}
@@ -1670,9 +1670,9 @@ function GroupBreadcrumb({
             </>
           )}
           <ChevronLeft size={14} className="text-slate-600" />
-          <span className="text-emerald-400 font-semibold">{group}</span>
+          <span className="text-silver-300 font-semibold">{group}</span>
         </div>
-        <button onClick={onChangeGroup} className="text-[10px] font-bold text-slate-400 hover:text-emerald-400 transition flex items-center gap-1">
+        <button onClick={onChangeGroup} className="text-[10px] font-bold text-slate-400 hover:text-silver-300 transition flex items-center gap-1">
           <Users size={12} /> تغيير
         </button>
       </div>
@@ -1767,7 +1767,7 @@ function GroupHierarchyTree({
               className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/5 transition"
             >
               <ChevronLeft size={12} className={`text-slate-500 transition-transform ${stageExpanded ? '-rotate-90' : ''}`} />
-              <GraduationCap size={12} className="text-emerald-400" />
+              <GraduationCap size={12} className="text-silver-300" />
               {stage.name}
               <span className="text-slate-600 font-normal">{stage.grades.size}</span>
             </button>
@@ -1793,7 +1793,7 @@ function GroupHierarchyTree({
                             <button
                               key={g.id}
                               onClick={() => handleSelect(g)}
-                              className={`w-full text-right px-2 py-1 rounded-lg text-[11px] font-semibold transition ${selectedGroupId === g.id ? 'bg-emerald-600/20 text-emerald-300' : 'text-slate-500 hover:bg-white/5 hover:text-white'}`}
+                              className={`w-full text-right px-2 py-1 rounded-lg text-[11px] font-semibold transition ${selectedGroupId === g.id ? 'bg-primary-400/20 text-silver-200' : 'text-slate-500 hover:bg-white/5 hover:text-white'}`}
                             >
                               <UsersRound size={10} className="inline ml-1 text-slate-600" />
                               {g.name}

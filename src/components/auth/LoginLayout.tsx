@@ -30,9 +30,9 @@ export default function LoginLayout({
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background gradient orbs */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-600/12 rounded-full blur-[120px] animate-float" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary-400/12 rounded-full blur-[120px] animate-float" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-teal-600/10 rounded-full blur-[100px] animate-float" style={{ animationDelay: '1s' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-emerald-500/8 rounded-full blur-[80px] animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-silver-400/8 rounded-full blur-[80px] animate-float" style={{ animationDelay: '2s' }} />
       </div>
 
       <motion.div
@@ -47,17 +47,17 @@ export default function LoginLayout({
             <img
               src={settings.logo_url}
               alt="لوجو الخالد"
-              className="w-20 h-20 rounded-2xl object-cover ring-4 ring-emerald-500/40 mb-4 shadow-lg shadow-emerald-900/30"
+              className="w-20 h-20 rounded-2xl object-cover ring-4 ring-silver-400/40 mb-4 shadow-lg shadow-black/30"
             />
           ) : (
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 flex items-center justify-center ring-4 ring-emerald-500/40 mb-4 animate-pulse-glow border border-emerald-400/15">
-              <GraduationCap className="text-emerald-400" size={40} />
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-400/20 to-primary-500/10 flex items-center justify-center ring-4 ring-silver-400/40 mb-4 animate-pulse-glow border border-silver-400/15">
+              <GraduationCap className="text-silver-300" size={40} />
             </div>
           )}
           <h1 className="text-2xl font-extrabold gradient-text text-center">
             {settings.platform_name}
           </h1>
-          <p className="text-sm text-emerald-400/70 mt-1 text-center">
+          <p className="text-sm text-silver-400/80 mt-1 text-center">
             {settings.management_name}
           </p>
         </div>
@@ -86,14 +86,14 @@ export default function LoginLayout({
           {primaryHref ? (
             <a
               href={primaryHref}
-              className="text-sm text-emerald-400 hover:text-emerald-300 font-semibold transition"
+              className="text-sm text-silver-300 hover:text-silver-200 font-semibold transition"
             >
               {primaryText}
             </a>
           ) : (
             <button
               onClick={onPrimaryClick}
-              className="text-sm text-emerald-400 hover:text-emerald-300 font-semibold transition"
+              className="text-sm text-silver-300 hover:text-silver-200 font-semibold transition"
             >
               {primaryText}
             </button>

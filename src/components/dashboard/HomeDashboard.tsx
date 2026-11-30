@@ -75,13 +75,13 @@ type HomeDashboardProps = {
 };
 
 const HOMEWORK_META: Record<HomeworkStatusType, { label: string; activeClass: string }> = {
-  complete: { label: 'تم', activeClass: 'bg-emerald-600 text-white shadow-lg' },
+  complete: { label: 'تم', activeClass: 'bg-primary-500 text-white shadow-lg' },
   incomplete: { label: 'لم يتم', activeClass: 'bg-red-600 text-white shadow-lg' },
   late: { label: 'غير مكتمل', activeClass: 'bg-amber-600 text-white shadow-lg' },
 };
 
 const BEHAVIOR_OPTIONS: { rating: BehaviorRating; label: string; activeClass: string }[] = [
-  { rating: 'excellent', label: 'ممتاز', activeClass: 'bg-emerald-600 text-white shadow-lg' },
+  { rating: 'excellent', label: 'ممتاز', activeClass: 'bg-primary-500 text-white shadow-lg' },
   { rating: 'participatory', label: 'مشارك', activeClass: 'bg-blue-600 text-white shadow-lg' },
   { rating: 'quiet', label: 'هادئ', activeClass: 'bg-slate-600 text-white shadow-lg' },
   { rating: 'needs_attention', label: 'يحتاج اهتمام', activeClass: 'bg-amber-600 text-white shadow-lg' },
@@ -129,7 +129,7 @@ export default function HomeDashboard({
         animate={{ opacity: 1, y: 0 }}
         className="glass-card premium-card rounded-2xl p-5 sm:p-7 relative overflow-hidden text-center"
       >
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-silver-400 to-transparent" />
 
         <div className="relative">
           {/* Current month banner */}
@@ -242,7 +242,7 @@ export default function HomeDashboard({
                   onClick={() => setQuickPanel(quickPanel === 'behavior' ? null : 'behavior')}
                   className="w-full text-right hover:scale-[1.03] transition-transform"
                 >
-                  <HomeStat label="السلوك" value={quickPanel === 'behavior' ? 'إغلاق' : 'تقييم فوري'} icon={<Heart size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="السلوك" value={quickPanel === 'behavior' ? 'إغلاق' : 'تقييم فوري'} icon={<Heart size={18} />} color="text-silver-300" clickable />
                 </button>
               </>
             )}
@@ -529,7 +529,7 @@ function QuickLoggingPanel({
             <button
               key={hw.id}
               onClick={() => setSelectedHw(hw.id)}
-              className={'px-2.5 py-1 rounded-lg text-[11px] font-bold transition ' + (selectedHw === hw.id ? 'bg-emerald-600 text-white' : 'glass-light text-slate-400 hover:bg-white/10')}
+              className={'px-2.5 py-1 rounded-lg text-[11px] font-bold transition ' + (selectedHw === hw.id ? 'bg-primary-500 text-white' : 'glass-light text-slate-400 hover:bg-white/10')}
             >
               {hw.title}
             </button>
