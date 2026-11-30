@@ -57,7 +57,7 @@ export default function GlobalSearch({ onNavigate }: Props) {
     const ac = new AbortController();
     abortRef.current = ac;
     try {
-      const data = await searchStudents(trimmed);
+      const data = await searchStudents(trimmed, ac.signal);
       if (token !== searchTokenRef.current) return;
       setResults(data);
       setOpen(true);
@@ -223,7 +223,12 @@ export default function GlobalSearch({ onNavigate }: Props) {
                 </div>
               ) : results.length === 0 ? (
                 <div className="p-4 text-center text-xs text-slate-500">
-                  {query.trim() ? `لا توجد نتائج لـ «${query}»` : 'ابحث بالاسم أو رقم الطالب'}
+                  {query.trim() ? (
+                    <span className="flex flex-col items-center gap-2">
+                      <Search size={20} className="text-slate-600" />
+                      <span>لم يتم العثور على طالب</span>
+                    </span>
+                  ) : 'ابحث بالاسم أو رقم الطالب'}
                 </div>
               ) : (
                 <ul className="py-1">

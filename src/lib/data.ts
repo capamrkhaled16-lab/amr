@@ -2300,11 +2300,19 @@ function normalizeArabicSearch(s: string): string {
     .trim();
 }
 
-export async function searchStudents(query: string): Promise<(Student & { group_name?: string; grade_name?: string; stage_name?: string })[]> {
+export async function searchStudents(query: string, externalSignal?: AbortSignal): Promise<(Student & { group_name?: string; grade_name?: string; stage_name?: string })[]> {
   const q = normalizeArabicSearch(query);
   if (!q) return [];
   if (searchAbortController) searchAbortController.abort();
   searchAbortController = new AbortController();
+  const signal = externalSignal ?? searchAbortController.signal;
+  // Link external abort to our internal controller
+  if (externalSignal) {
+    if (externalSignal.aborted) searchAbortController.abort();
+    else externalSignal.addEventListener('abort', () => searchAbortController?.abort(), { once: true });
+  }
+  // Timeout: abort after 8 seconds to prevent stuck loading
+  const timeoutId = setTimeout(() => searchAbortController?.abort(), 8000);
   try {
     // Build OR filter: name/phone/parent_phone ilike, plus exact id match if query looks like a UUID prefix
     const orParts = [`name.ilike.%${q}%,phone.ilike.%${q}%,parent_phone.ilike.%${q}%`];
@@ -2329,6 +2337,8 @@ export async function searchStudents(query: string): Promise<(Student & { group_
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') return [];
     throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

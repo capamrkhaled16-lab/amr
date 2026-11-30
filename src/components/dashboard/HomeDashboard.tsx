@@ -129,13 +129,13 @@ export default function HomeDashboard({
         animate={{ opacity: 1, y: 0 }}
         className="glass-card premium-card rounded-2xl p-5 sm:p-7 relative overflow-hidden text-center"
       >
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent" />
 
         <div className="relative">
           {/* Current month banner */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#d4af37]/10 border border-[#d4af37]/25 mb-3">
-            <Calendar size={13} className="text-[#d4af37]" />
-            <span className="text-xs font-bold text-[#e5c65a]">الشهر الحالي: {activeMonthLabel}</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 mb-3">
+            <Calendar size={13} className="text-emerald-400" />
+            <span className="text-xs font-bold text-emerald-300">الشهر الحالي: {activeMonthLabel}</span>
           </div>
           <div className="flex items-center justify-center gap-2 sm:gap-3 mb-2 flex-wrap">
             <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
@@ -143,7 +143,7 @@ export default function HomeDashboard({
             </h2>
             <button
               onClick={onOpenActivityLog}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-light hover:bg-[#d4af37]/10 text-slate-300 hover:text-[#d4af37] transition text-[11px] font-bold flex-shrink-0 premium-interactive"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-light hover:bg-emerald-500/10 text-slate-300 hover:text-emerald-400 transition text-[11px] font-bold flex-shrink-0 premium-interactive"
               title="سجل النشاطات"
             >
               <History size={13} />
@@ -195,7 +195,7 @@ export default function HomeDashboard({
               اليوم
             </button>
           </div>
-          <p className="text-xs text-[#d4af37]/80 mb-5 font-medium">
+          <p className="text-xs text-emerald-400/80 mb-5 font-medium">
             تحت إدارة ومتابعة مستر عمرو خالد • لوحة التحكم الشاملة
           </p>
 
@@ -212,31 +212,31 @@ export default function HomeDashboard({
                   <HomeStat label="إجمالي الطلاب" value={`${totalStudents} طالب`} icon={<Users size={18} />} color="text-white" clickable />
                 </button>
                 <button onClick={() => setDrillCategory('fullyPaid')} className="w-full text-right hover:scale-[1.03] transition-transform">
-                  <HomeStat label="دفع كامل" value={`${fullyPaid} طالب`} icon={<CheckCircle2 size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="دفع كامل" value={`${fullyPaid} طالب`} icon={<CheckCircle2 size={18} />} color="text-emerald-400" clickable />
                 </button>
                 <button onClick={() => setDrillCategory('partial')} className="w-full text-right hover:scale-[1.03] transition-transform">
-                  <HomeStat label="دفع جزئي" value={`${partialPaid} طالب`} icon={<Clock size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="دفع جزئي" value={`${partialPaid} طالب`} icon={<Clock size={18} />} color="text-emerald-400" clickable />
                 </button>
                 <button onClick={() => setDrillCategory('unpaid')} className="w-full text-right hover:scale-[1.03] transition-transform">
                   <HomeStat label="لم يدفع (متبقي)" value={`${unpaidCount} طالب`} icon={<XCircle size={18} />} color="text-red-400" clickable />
                 </button>
                 <button onClick={() => setDrillCategory('collected')} className="col-span-2 sm:col-span-1 w-full text-right hover:scale-[1.03] transition-transform">
-                  <HomeStat label="المبلغ المحصل" value={`${formatCurrency(totalCollected)} ج.م`} icon={<TrendingUp size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="المبلغ المحصل" value={`${formatCurrency(totalCollected)} ج.م`} icon={<TrendingUp size={18} />} color="text-emerald-400" clickable />
                 </button>
               </>
             ) : (
               <>
                 <button onClick={() => onNavigate('attendance')} className="w-full text-right hover:scale-[1.03] transition-transform">
-                  <HomeStat label="الحضور والغياب" value="تسجيل يومي" icon={<Calendar size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="الحضور والغياب" value="تسجيل يومي" icon={<Calendar size={18} />} color="text-emerald-400" clickable />
                 </button>
                 <button onClick={() => onNavigate('grades')} className="w-full text-right hover:scale-[1.03] transition-transform">
-                  <HomeStat label="الدرجات" value="سنتر وإلكتروني" icon={<Award size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="الدرجات" value="سنتر وإلكتروني" icon={<Award size={18} />} color="text-emerald-400" clickable />
                 </button>
                 <button
                   onClick={() => setQuickPanel(quickPanel === 'homework' ? null : 'homework')}
                   className="w-full text-right hover:scale-[1.03] transition-transform"
                 >
-                  <HomeStat label="الواجبات" value={quickPanel === 'homework' ? 'إغلاق' : 'تسجيل فوري'} icon={<CheckCircle2 size={18} />} color="text-[#d4af37]" clickable />
+                  <HomeStat label="الواجبات" value={quickPanel === 'homework' ? 'إغلاق' : 'تسجيل فوري'} icon={<CheckCircle2 size={18} />} color="text-emerald-400" clickable />
                 </button>
                 <button
                   onClick={() => setQuickPanel(quickPanel === 'behavior' ? null : 'behavior')}
@@ -271,7 +271,7 @@ export default function HomeDashboard({
             ) : (
               <div className="glass-card rounded-2xl p-6 text-center">
                 <p className="text-sm text-slate-400 mb-3">اختر مجموعة أولاً لتسجيل {quickPanel === 'homework' ? 'الواجبات' : 'السلوك'} بسرعة.</p>
-                <button onClick={() => onNavigate('stepper')} className="text-sm font-bold text-[#d4af37] hover:text-[#e5c65a] transition">
+                <button onClick={() => onNavigate('stepper')} className="text-sm font-bold text-emerald-400 hover:text-emerald-300 transition">
                   اختيار مجموعة ←
                 </button>
               </div>
@@ -539,7 +539,7 @@ function QuickLoggingPanel({
 
       {loggedStudents.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs font-bold text-[#d4af37]">تم التسجيل ({loggedStudents.length})</p>
+          <p className="text-xs font-bold text-emerald-400">تم التسجيل ({loggedStudents.length})</p>
           <div className="space-y-1.5">
             {loggedStudents.map((s) => (
               <div key={s.id} className="glass-light rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -676,7 +676,7 @@ function PaymentCompletionRing({ fullyPaid, totalStudents, exemptCount }: { full
           cy="52"
           r={radius}
           fill="none"
-          stroke="#d4af37"
+                    stroke="#10b981"
           strokeWidth="7"
           strokeLinecap="round"
           strokeDasharray={`${dash} ${circumference - dash}`}
@@ -693,9 +693,9 @@ function PaymentCompletionRing({ fullyPaid, totalStudents, exemptCount }: { full
 
 function QuickCard({ icon, title, subtitle, color, onClick }: { icon: React.ReactNode; title: string; subtitle: string; color: string; onClick?: () => void }) {
   const colorMap: Record<string, string> = {
-    emerald: 'text-[#e5c65a] bg-[#d4af37]/10 border border-[#d4af37]/20 shadow-lg shadow-black/30',
-    amber: 'text-[#e5c65a] bg-[#d4af37]/10 border border-[#d4af37]/20 shadow-lg shadow-black/30',
-    blue: 'text-[#e5c65a] bg-[#d4af37]/10 border border-[#d4af37]/20 shadow-lg shadow-black/30',
+    emerald: 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 shadow-lg shadow-black/30',
+    amber: 'text-gold-300 bg-gold-400/10 border border-gold-400/20 shadow-lg shadow-black/30',
+    blue: 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 shadow-lg shadow-black/30',
   };
   const iconClass = 'premium-floating-icon w-14 h-14 flex items-center justify-center mb-3.5 ' + colorMap[color];
   return (

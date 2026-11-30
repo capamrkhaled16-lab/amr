@@ -30,18 +30,18 @@ export default function Navbar({ onLogout, rightContent, onSearchNavigate, onOpe
             <img
               src={settings.logo_url}
               alt="لوجو"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-[#d4af37]/35 flex-shrink-0 shadow-lg shadow-black/30"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-emerald-500/35 flex-shrink-0 shadow-lg shadow-black/30"
             />
           ) : (
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#d4af37]/10 flex items-center justify-center ring-2 ring-[#d4af37]/35 flex-shrink-0 border border-[#d4af37]/20">
-              <GraduationCap className="text-[#e5c65a]" size={20} />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center ring-2 ring-emerald-500/35 flex-shrink-0 border border-emerald-500/20">
+              <GraduationCap className="text-emerald-400" size={20} />
             </div>
           )}
           <div className="min-w-0 hidden md:block">
             <h1 className="text-sm sm:text-base font-bold text-white truncate leading-tight">
               {settings.platform_name}
             </h1>
-            <p className="text-[10px] sm:text-xs text-[#d4af37]/70 truncate">
+            <p className="text-[10px] sm:text-xs text-emerald-400/70 truncate">
               {settings.management_name}
             </p>
           </div>
@@ -49,7 +49,7 @@ export default function Navbar({ onLogout, rightContent, onSearchNavigate, onOpe
 
         {/* 2. Month selector — always visible, never shrinks, guaranteed width */}
         <div className="relative flex-shrink-0" style={{ minWidth: '130px' }}>
-          <Calendar size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#d4af37] pointer-events-none z-10" />
+          <Calendar size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-emerald-400 pointer-events-none z-10" />
           <select
             value={monthKey}
             onChange={(e) => setMonthKey(e.target.value)}
@@ -79,7 +79,7 @@ export default function Navbar({ onLogout, rightContent, onSearchNavigate, onOpe
           {isMaster && onOpenFinances && (
             <button
               onClick={onOpenFinances}
-              className="p-2 rounded-xl glass-light hover:bg-[#d4af37]/10 text-slate-400 hover:text-[#d4af37] transition flex-shrink-0 opacity-60 hover:opacity-100 premium-interactive"
+              className="p-2 rounded-xl glass-light hover:bg-emerald-500/10 text-slate-400 hover:text-emerald-400 transition flex-shrink-0 opacity-60 hover:opacity-100 premium-interactive"
               title="ملخص مالي سري"
             >
               <Wallet size={16} />
@@ -88,12 +88,12 @@ export default function Navbar({ onLogout, rightContent, onSearchNavigate, onOpe
 
           {/* Teacher/assistant badge */}
           {isMaster ? (
-            <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#d4af37]/10 border border-[#d4af37]/20 text-[#e5c65a] rounded-full text-xs font-bold flex-shrink-0">
+            <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gold-400/10 border border-gold-400/20 text-gold-300 rounded-full text-xs font-bold flex-shrink-0">
               <GraduationCap size={14} />
               <span className="hidden sm:inline">المدرس</span>
             </span>
           ) : assistant ? (
-            <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-400/20 text-[#e5c65a] rounded-full text-xs font-bold flex-shrink-0">
+            <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 rounded-full text-xs font-bold flex-shrink-0">
               <span className="hidden sm:inline">{assistant.display_name ?? assistant.username}</span>
               <span className="sm:hidden">مساعد</span>
             </span>
@@ -146,7 +146,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="p-2 rounded-xl glass-light hover:bg-white/10 text-slate-400 hover:text-amber-400 transition flex-shrink-0 premium-interactive"
+      className="p-2 rounded-xl glass-light hover:bg-white/10 text-slate-400 hover:text-emerald-400 transition flex-shrink-0 premium-interactive"
       title={theme === 'dark' ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
     >
       {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
