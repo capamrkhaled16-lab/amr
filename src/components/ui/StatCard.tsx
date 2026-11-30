@@ -10,9 +10,9 @@ type StatCardProps = {
 
 const colorMap = {
   emerald: {
-    glow: 'from-emerald-500/15 to-transparent',
-    icon: 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 shadow-lg shadow-black/30',
-    value: 'text-emerald-300',
+    glow: 'from-primary-400/15 to-transparent',
+    icon: 'text-silver-300 bg-primary-400/10 border border-silver-400/20 shadow-lg shadow-black/30',
+    value: 'text-silver-200',
   },
   amber: {
     glow: 'from-gold-400/15 to-transparent',
@@ -20,9 +20,9 @@ const colorMap = {
     value: 'text-gold-300',
   },
   blue: {
-    glow: 'from-emerald-500/15 to-transparent',
-    icon: 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 shadow-lg shadow-black/30',
-    value: 'text-emerald-300',
+    glow: 'from-primary-400/15 to-transparent',
+    icon: 'text-silver-300 bg-primary-400/10 border border-silver-400/20 shadow-lg shadow-black/30',
+    value: 'text-silver-200',
   },
   red: {
     glow: 'from-red-500/15 to-transparent',
