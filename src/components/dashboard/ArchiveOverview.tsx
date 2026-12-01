@@ -721,6 +721,9 @@ export default function ArchiveOverview({
   const [issueProgress, setIssueProgress] = useState<{ total: number; resolved: number } | null>(null);
   const archivingRef = useRef(false);
   const whatsappSentRef = useRef<Set<string>>(new Set());
+  // Anti-duplicate payment guard: student|month|amount recorded in the last
+  // minute is rejected to stop double-click double-recording.
+  const lastPaymentRef = useRef<{ key: string; at: number } | null>(null);
   const savingRef = useRef(false);
   const draftsRef = useRef<Map<string, string>>(new Map());
   const reviewInputRef = useRef<HTMLInputElement>(null);
@@ -1436,6 +1439,16 @@ export default function ArchiveOverview({
       return;
     }
     const actorName = isMaster ? 'المدرس' : (assistant?.display_name || assistant?.username || 'مساعد');
+    // Strict anti-duplicate guard: same student + month + amount within 60s
+    // (e.g. a double-click) is rejected before hitting the database.
+    const dupKey = `${targetStudent.id}|${historicalMonth}|${amount}`;
+    const last = lastPaymentRef.current;
+    if (last && last.key === dupKey && Date.now() - last.at < 60_000) {
+      showToast('تم تسجيل هذه الدفعة بالفعل منذ لحظات — لم يتم تكرار التسجيل.', 'error');
+      setHistoricalSubmitting(false);
+      return;
+    }
+    lastPaymentRef.current = { key: dupKey, at: Date.now() };
     setHistoricalSubmitting(true);
     setHistoricalOpen(false);
     const targetStudent = payTargetStudent;
@@ -1452,7 +1465,13 @@ export default function ArchiveOverview({
       if (result) {
         const group = allGroups.find((g) => g.id === targetStudent.group_id);
         const baseSub = targetStudent.total_fees ?? 0;
-        const totalPaidAfter = (targetStudent.paid_fees ?? 0) + amount;
+        // If the payment layer deduplicated (returned an existing row), the
+        // amount was already counted in paid_fees — don't add it again.
+        const isNewPayment = result.recorded_at && (Date.now() - new Date(result.recorded_at).getTime()) < 10_000;
+        const alreadyCounted = !isNewPayment;
+        const totalPaidAfter = alreadyCounted
+          ? Math.max(targetStudent.paid_fees ?? 0, amount)
+          : (targetStudent.paid_fees ?? 0) + amount;
         const remainingAfter = Math.max(0, baseSub - totalPaidAfter);
         const paymentId = result.id;
         setArchiveReceipt({
@@ -1487,7 +1506,15 @@ export default function ArchiveOverview({
             stu.paid_fees = (stu.paid_fees ?? 0) + amount;
           }
           const payments = (newData.payments ?? []) as unknown[];
-          payments.push({ student_id: targetStudent.id, amount, payment_date: result.payment_date ?? new Date().toISOString().slice(0, 10), receipt_number: result.receipt_number ?? '', note: targetNote });
+          // Mirror the dedupe logic: if this receipt is already in the local
+          // archive rows, update in place instead of pushing a second entry.
+          const existingIdx = payments.findIndex((p) => {
+            const row = p as { receipt_number?: string; student_id?: string };
+            return row.receipt_number === (result.receipt_number ?? '') && row.student_id === targetStudent.id;
+          });
+          const paymentEntry = { student_id: targetStudent.id, amount, payment_date: result.payment_date ?? new Date().toISOString().slice(0, 10), receipt_number: result.receipt_number ?? '', note: targetNote, is_deleted: false };
+          if (existingIdx >= 0) payments[existingIdx] = paymentEntry;
+          else payments.push(paymentEntry);
           newData.payments = payments;
           return { ...a, archive_data: newData };
         }));
@@ -3727,9 +3754,9 @@ export default function ArchiveOverview({
           </div>
           <div className="flex gap-3 justify-end">
             <Button variant="secondary" onClick={() => { setHistoricalOpen(false); setPayTargetStudent(null); }}>إلغاء</Button>
-            <Button onClick={handleHistoricalPayment} disabled={!historicalAmount || parseFloat(historicalAmount) <= 0}>
+            <Button onClick={() => void handleHistoricalPayment()} loading={historicalSubmitting} disabled={historicalSubmitting || !historicalAmount || parseFloat(historicalAmount) <= 0}>
               {<Plus size={14} />}
-              تسجيل الدفعة المتأخرة
+              {historicalSubmitting ? 'جارٍ التسجيل...' : 'تسجيل الدفعة المتأخرة'}
             </Button>
           </div>
         </div>

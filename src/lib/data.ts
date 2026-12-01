@@ -4234,6 +4234,22 @@ export async function createHistoricalPayment(
           })
           .eq('id', subRow.id);
       }
+
+      // Keep students.paid_fees in sync with the target month's valid
+      // payments so archive/list rows show the exact paid amount (and 0
+      // remaining once fully paid) instead of a stale value.
+      const { data: validPays } = await supabase
+        .from('payments')
+        .select('amount')
+        .eq('student_id', studentId)
+        .eq('month_key', targetArchiveMonth)
+        .eq('is_deleted', false)
+        .gt('amount', 0);
+      const paidTotal = ((validPays ?? []) as { amount: number }[]).reduce((s, p) => s + Number(p.amount ?? 0), 0);
+      await supabase
+        .from('students')
+        .update({ paid_fees: paidTotal })
+        .eq('id', studentId);
     }
 
     const { data: archiveRow } = await supabase
@@ -4246,12 +4262,20 @@ export async function createHistoricalPayment(
       const payments = (ad.payments ?? []) as ArchivedPaymentRow[];
       const students = (ad.students ?? []) as Array<{ id: string; paid_fees?: number | null }>;
       const paymentId = paymentResult?.id ?? `hist-${studentId}-${Date.now()}`;
-      const archivedPayment = payments.find((p) => p.id === paymentId);
+      // Guard against double-counting: if this exact payment (same student,
+      // amount, date and receipt) is already in the archive JSON, update it
+      // in place instead of adding the amount a second time.
+      const archivedPayment = payments.find((p) => p.id === paymentId)
+        ?? payments.find((p) => p.student_id === studentId
+          && Number(p.amount) === amount
+          && p.payment_date === paymentDate
+          && p.receipt_number === receiptNumber);
       if (archivedPayment) {
-        archivedPayment.amount = (archivedPayment.amount ?? 0) + amount;
+        archivedPayment.amount = amount;
         archivedPayment.payment_date = paymentDate;
         archivedPayment.note = note ?? `دفعة متأخرة لشهر ${targetArchiveMonth}`;
         archivedPayment.receipt_number = receiptNumber;
+        (archivedPayment as { id?: string }).id = paymentId;
       } else {
         payments.push({
           id: paymentId,
@@ -4267,8 +4291,16 @@ export async function createHistoricalPayment(
         });
       }
       ad.payments = payments;
+      // Recompute the student's archived paid total from the archive's own
+      // non-deleted payment rows — never increment blindly, which caused
+      // doubled totals.
       const st = students.find((s) => s.id === studentId);
-      if (st) st.paid_fees = (st.paid_fees ?? 0) + amount;
+      if (st) {
+        const archivedPaid = payments
+          .filter((p) => p.student_id === studentId && !(p as { is_deleted?: boolean }).is_deleted)
+          .reduce((s, p) => s + Number(p.amount ?? 0), 0);
+        st.paid_fees = archivedPaid;
+      }
       ad.students = students;
       await supabase
         .from('monthly_archives')
