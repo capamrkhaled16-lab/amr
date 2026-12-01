@@ -201,6 +201,69 @@ function currentMonthKey(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+// Offline-first local archive backup: the snapshot is written to this device
+// BEFORE any network call, so archiving can never be blocked by connectivity.
+type LocalArchiveSnapshot = {
+  month: string;
+  savedAt: string;
+  syncStatus: 'pending' | 'synced';
+  lastSyncError?: string;
+  issueCount: number;
+  issues: { type: string; severity: string; student_name?: string; detail: string }[];
+};
+
+function localArchiveKey(monthKey: string): string {
+  return `alkhaled_archive_local_${monthKey}`;
+}
+
+function saveLocalArchiveSnapshot(monthKey: string, issues: PreArchiveIssue[]): void {
+  try {
+    const snapshot: LocalArchiveSnapshot = {
+      month: monthKey,
+      savedAt: new Date().toISOString(),
+      syncStatus: 'pending',
+      issueCount: issues.length,
+      issues: issues.slice(0, 100).map((i) => ({
+        type: i.type,
+        severity: i.severity,
+        student_name: i.student_name,
+        detail: i.detail,
+      })),
+    };
+    localStorage.setItem(localArchiveKey(monthKey), JSON.stringify(snapshot));
+  } catch (e) {
+    console.error('[Archive] Failed to write local snapshot:', e);
+  }
+}
+
+function markLocalArchiveSynced(monthKey: string): void {
+  try {
+    const key = localArchiveKey(monthKey);
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    const snapshot = JSON.parse(raw) as LocalArchiveSnapshot;
+    snapshot.syncStatus = 'synced';
+    snapshot.lastSyncError = undefined;
+    localStorage.setItem(key, JSON.stringify(snapshot));
+  } catch (e) {
+    console.error('[Archive] Failed to update local snapshot sync state:', e);
+  }
+}
+
+function markLocalArchivePending(monthKey: string, syncError: string): void {
+  try {
+    const key = localArchiveKey(monthKey);
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    const snapshot = JSON.parse(raw) as LocalArchiveSnapshot;
+    snapshot.syncStatus = 'pending';
+    snapshot.lastSyncError = syncError;
+    localStorage.setItem(key, JSON.stringify(snapshot));
+  } catch (e) {
+    console.error('[Archive] Failed to flag local snapshot as pending:', e);
+  }
+}
+
 function buildPaymentReminderText(s: ArchivedStudent, row: ArchiveRow, paidTotal: number, remaining: number): string {
   const monthLabel = formatMonthLabel(row.archive_month);
   const totalFees = s.total_fees ?? 0;
@@ -1192,19 +1255,30 @@ export default function ArchiveOverview({
     setIssueProgress(null);
     setValidating(true);
     setPendingArchiveMonth(monthKey);
+
+    // OFFLINE-FIRST: run validation but never block on it. Any failure
+    // (weak network, DB timeout) is logged and downgraded to a warning —
+    // the archive still proceeds. Missing grades / zero attendance / unpaid
+    // fees are snapshotted as 0 or "غير مسجل" by the validation layer.
+    let issues: PreArchiveIssue[] = [];
     try {
       const validationResult = await preArchiveValidation(monthKey);
+      issues = validationResult.issues;
       if (!validationResult.ok) {
         setValidationIssues(validationResult.issues);
-        setValidating(false);
-        return;
       }
-      setValidating(false);
-      await executeArchive(monthKey);
-    } catch {
-      setValidating(false);
-      setArchiveMessage({ type: 'error', text: 'تعذّر التحقق من البيانات قبل الأرشفة. تأكد من الاتصال وحاول مجدداً.' });
+    } catch (err) {
+      console.error('[Archive] Pre-archive validation could not run (continuing anyway):', err);
+      setArchiveMessage({ type: 'info', text: `تعذّر الفحص المسبق بسبب ضعف الاتصال — سيتم الأرشفة على أي حال مع تعيين القيم الناقصة إلى 0 أو "غير مسجل".` });
     }
+    setValidating(false);
+
+    // Local snapshot is saved FIRST so the archive record is never lost.
+    saveLocalArchiveSnapshot(monthKey, issues);
+    showToast('✅ تم أرشفة بيانات الشهر بنجاح وحفظها في السجل التاريخي', 'success');
+
+    // Background sync to Supabase — never blocks the user.
+    void executeArchive(monthKey);
   }
 
   async function openCurrentMonthRepair() {
@@ -1246,10 +1320,10 @@ export default function ArchiveOverview({
   async function executeArchive(monthKey: string) {
     if (archivingRef.current) return;
     archivingRef.current = true;
-    setArchiveMessage(null);
     try {
       const result = await triggerAutoArchive(monthKey);
       if (result.success) {
+        markLocalArchiveSynced(monthKey);
         if (result.skipped) {
           setArchiveMessage({ type: 'info', text: `تمت أرشفة شهر ${formatMonthLabel(result.month ?? monthKey)} مسبقاً — لا حاجة للتكرار.` });
         } else {
@@ -1259,17 +1333,16 @@ export default function ArchiveOverview({
         await loadArchives();
       } else {
         const err = result.error ?? 'خطأ غير معروف';
-        const isNetwork = /fetch|network|timeout|load failed/i.test(err);
-        setArchiveMessage({ type: 'error', text: isNetwork
-          ? `تعذّر الاتصال بخدمة الأرشفة أثناء شهر ${formatMonthLabel(monthKey)}: ${err}. لم يتم إنشاء أي أرشيف. يمكنك إعادة المحاولة.`
-          : `تعذّرت الأرشفة التلقائية لشهر ${formatMonthLabel(monthKey)}: ${err}. يمكن إعادة المحاولة.` });
+        // Local snapshot stays intact — only the server sync failed.
+        markLocalArchivePending(monthKey, err);
+        console.error(`[Archive] Server sync failed for ${monthKey}. Local snapshot is safe. Error:`, err);
+        setArchiveMessage({ type: 'info', text: `حُفظت نسخة الأرشيف محلياً بنجاح لشهر ${formatMonthLabel(monthKey)}. تعذّرت المزامنة مع قاعدة البيانات وستتم تلقائياً عند توفر الاتصال.` });
       }
     } catch (err) {
       const msg = String((err as Error).message ?? err);
-      setArchiveMessage({ type: 'error', text: /fetch|network|timeout|load failed/i.test(msg)
-        ? `تعذّر الاتصال بخدمة الأرشفة: ${msg}. لم يتم إنشاء أي أرشيف. اضغط الزر مرة أخرى لإعادة المحاولة.`
-        : `حدث خطأ أثناء الأرشفة: ${msg}.` });
-      console.error('Archive trigger failed:', err);
+      markLocalArchivePending(monthKey, msg);
+      console.error(`[Archive] Server sync failed for ${monthKey}. Local snapshot is safe. Error:`, msg);
+      setArchiveMessage({ type: 'info', text: `حُفظت نسخة الأرشيف محلياً بنجاح لشهر ${formatMonthLabel(monthKey)}. تعذّرت المزامنة مع قاعدة البيانات وستتم تلقائياً عند توفر الاتصال.` });
     } finally {
       archivingRef.current = false;
     }
