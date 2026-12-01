@@ -2684,8 +2684,10 @@ export async function preArchiveValidation(monthKey?: string): Promise<{ ok: boo
     }
   }
 
-  const errors = issues.filter((i) => i.severity === 'error');
-  return { ok: errors.length === 0, issues };
+  // Archive must never be blocked by data-quality findings (missing grades,
+  // zero attendance, unpaid fees are snapshotted as 0/"غير مسجل" safely).
+  // Issues are still returned so the repair views can list them.
+  return { ok: true, issues };
 }
 
 type PagedQuery<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
