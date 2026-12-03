@@ -1423,9 +1423,14 @@ export default function ArchiveOverview({
     setPayTargetStudent(student);
     setPayTargetRow(row ?? null);
     setHistoricalMonth(monthKey);
-    setHistoricalAmount('');
     setHistoricalNote('');
     setHistoricalOpen(true);
+    setArchiveMessage(null);
+    const resolvedRow = row ?? archives.find((a) => a.archive_month === monthKey) ?? null;
+    const paid = resolvedRow ? getPaidAmountForStudent(resolvedRow, student.id) : (student.paid_fees ?? 0);
+    const due = student.total_fees ?? 0;
+    const outstanding = student.is_exempt || due <= 0 ? 0 : Math.max(0, due - paid);
+    setHistoricalAmount(outstanding > 0 ? String(outstanding) : '');
   }
 
   // Real outstanding balance for the selected archive month: subscription due
@@ -1445,31 +1450,34 @@ export default function ArchiveOverview({
   async function handleHistoricalPayment() {
     if (!payTargetStudent || !historicalMonth || !historicalAmount) return;
     if (historicalSubmitting) return;
+    const targetStudent = payTargetStudent;
+    const targetMonth = historicalMonth;
+    const targetNote = historicalNote.trim() || null;
     const amount = parseFloat(historicalAmount);
     if (!Number.isFinite(amount) || amount <= 0) {
       setArchiveMessage({ type: 'error', text: 'برجاء إدخال مبلغ صحيح أكبر من صفر.' });
       return;
     }
-    if (amount > (payTargetStudent.total_fees ?? 0) && (payTargetStudent.total_fees ?? 0) > 0) {
-      setArchiveMessage({ type: 'error', text: `المبلغ المدخل (${formatCurrency(amount)} ج.م) أكبر من الاشتراك الأساسي (${formatCurrency(payTargetStudent.total_fees ?? 0)} ج.م).` });
+    const outstanding = getOutstandingForArchiveMonth(targetStudent, targetMonth);
+    if (outstanding <= 0) {
+      setArchiveMessage({ type: 'error', text: 'لا يوجد مبلغ متبقٍ على الطالب في هذا الشهر — تم سداده بالكامل.' });
+      return;
+    }
+    if (amount > outstanding) {
+      setArchiveMessage({ type: 'error', text: `المبلغ المدخل (${formatCurrency(amount)} ج.م) أكبر من المتبقي الفعلي (${formatCurrency(outstanding)} ج.م) على الطالب في شهر ${formatMonthLabel(targetMonth)}.` });
       return;
     }
     const actorName = isMaster ? 'المدرس' : (assistant?.display_name || assistant?.username || 'مساعد');
     // Strict anti-duplicate guard: same student + month + amount within 60s
     // (e.g. a double-click) is rejected before hitting the database.
-    const dupKey = `${targetStudent.id}|${historicalMonth}|${amount}`;
+    const dupKey = `${targetStudent.id}|${targetMonth}|${amount}`;
     const last = lastPaymentRef.current;
     if (last && last.key === dupKey && Date.now() - last.at < 60_000) {
       showToast('تم تسجيل هذه الدفعة بالفعل منذ لحظات — لم يتم تكرار التسجيل.', 'error');
-      setHistoricalSubmitting(false);
       return;
     }
     lastPaymentRef.current = { key: dupKey, at: Date.now() };
     setHistoricalSubmitting(true);
-    setHistoricalOpen(false);
-    const targetStudent = payTargetStudent;
-    const targetMonth = historicalMonth;
-    const targetNote = historicalNote.trim() || null;
     try {
       const result = await createHistoricalPayment(
         targetStudent.id,
@@ -1481,14 +1489,9 @@ export default function ArchiveOverview({
       if (result) {
         const group = allGroups.find((g) => g.id === targetStudent.group_id);
         const baseSub = targetStudent.total_fees ?? 0;
-        // If the payment layer deduplicated (returned an existing row), the
-        // amount was already counted in paid_fees — don't add it again.
-        const isNewPayment = result.recorded_at && (Date.now() - new Date(result.recorded_at).getTime()) < 10_000;
-        const alreadyCounted = !isNewPayment;
-        const totalPaidAfter = alreadyCounted
-          ? Math.max(targetStudent.paid_fees ?? 0, amount)
-          : (targetStudent.paid_fees ?? 0) + amount;
-        const remainingAfter = Math.max(0, baseSub - totalPaidAfter);
+        const paidBefore = Math.max(0, baseSub - outstanding);
+        const totalPaidAfter = paidBefore + amount;
+        const remainingAfter = Math.max(0, outstanding - amount);
         const paymentId = result.id;
         setArchiveReceipt({
           receiptNumber: result.receipt_number ?? '',
@@ -1508,8 +1511,10 @@ export default function ArchiveOverview({
           studentPhone: targetStudent.phone ?? null,
         });
         setPayTargetStudent(null);
+        setPayTargetRow(null);
         setHistoricalAmount('');
         setHistoricalNote('');
+        setHistoricalOpen(false);
         showToast(`تم تسجيل دفعة متأخرة بقيمة ${formatCurrency(amount)} ج.م للطالب ${targetStudent.name} لشهر ${formatMonthLabel(targetMonth)} — بواسطة ${actorName}`, 'success');
         setArchiveMessage({ type: 'success', text: `تم تسجيل دفعة متأخرة بقيمة ${formatCurrency(amount)} ج.م لشهر ${formatMonthLabel(targetMonth)} بنجاح.` });
         // Surgical update: patch the affected archive row in local state instead of full reload
@@ -1519,7 +1524,7 @@ export default function ArchiveOverview({
           const students = (newData.students ?? []) as ArchivedStudent[];
           const stu = students.find((s) => s.id === targetStudent.id);
           if (stu) {
-            stu.paid_fees = (stu.paid_fees ?? 0) + amount;
+            stu.paid_fees = Math.max(stu.paid_fees ?? 0, totalPaidAfter);
           }
           const payments = (newData.payments ?? []) as unknown[];
           // Mirror the dedupe logic: if this receipt is already in the local
@@ -2814,7 +2819,7 @@ export default function ArchiveOverview({
                                             <Button
                                               size="sm"
                                               variant="secondary"
-                                              onClick={() => openHistoricalPayment(s, row.archive_month)}
+                                              onClick={() => openHistoricalPayment(s, row.archive_month, row)}
                                               title="تسجيل دفعة متأخرة لهذا الشهر المؤرشف"
                                             >
                                               <Plus size={12} /> دفعة متأخرة
@@ -3700,7 +3705,7 @@ export default function ArchiveOverview({
                     variant="secondary"
                     onClick={() => {
                       setDetailStudent(null);
-                      openHistoricalPayment(s, row.archive_month);
+                      openHistoricalPayment(s, row.archive_month, row);
                     }}
                   >
                     <Plus size={14} /> تسجيل دفعة متأخرة لهذا الشهر
@@ -3739,11 +3744,11 @@ export default function ArchiveOverview({
               تسجيل دفعة لشهر {historicalMonth ? formatMonthLabel(historicalMonth) : ''} المؤرشف — سيتم توثيقها في سجل النشاطات.
             </p>
           </div>
-          {isMaster && payTargetStudent && (
+          {isMaster && payTargetStudent && historicalMonth && (
             <div className="glass-light rounded-xl p-3 text-center">
               <p className="text-xs text-slate-400">المتبقي للطالب في هذا الشهر</p>
               <p className="text-lg font-bold text-amber-400">
-                {formatCurrency(payTargetStudent.is_exempt ? 0 : (payTargetStudent.total_fees ?? 0) - (payTargetStudent.paid_fees ?? 0))} ج.م
+                {formatCurrency(getOutstandingForArchiveMonth(payTargetStudent, historicalMonth))} ج.م
               </p>
             </div>
           )}
@@ -3769,7 +3774,7 @@ export default function ArchiveOverview({
             />
           </div>
           <div className="flex gap-3 justify-end">
-            <Button variant="secondary" onClick={() => { setHistoricalOpen(false); setPayTargetStudent(null); }}>إلغاء</Button>
+            <Button variant="secondary" onClick={() => { setHistoricalOpen(false); setPayTargetStudent(null); setPayTargetRow(null); }}>إلغاء</Button>
             <Button onClick={() => void handleHistoricalPayment()} loading={historicalSubmitting} disabled={historicalSubmitting || !historicalAmount || parseFloat(historicalAmount) <= 0}>
               {<Plus size={14} />}
               {historicalSubmitting ? 'جارٍ التسجيل...' : 'تسجيل الدفعة المتأخرة'}
