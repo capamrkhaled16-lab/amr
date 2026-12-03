@@ -620,6 +620,7 @@ export default function ArchiveOverview({
   const [reviewingRowId, setReviewingRowId] = useState<string | null>(null);
   const [studentSearch, setStudentSearch] = useState('');
   const [payTargetStudent, setPayTargetStudent] = useState<ArchivedStudent | null>(null);
+  const [payTargetRow, setPayTargetRow] = useState<ArchiveRow | null>(null);
   const [historicalAmount, setHistoricalAmount] = useState('');
   const [historicalNote, setHistoricalNote] = useState('');
   const [historicalMonth, setHistoricalMonth] = useState<string | null>(null);
@@ -1418,12 +1419,27 @@ export default function ArchiveOverview({
     loadArchives();
   }
 
-  function openHistoricalPayment(student: ArchivedStudent, monthKey: string) {
+  function openHistoricalPayment(student: ArchivedStudent, monthKey: string, row?: ArchiveRow) {
     setPayTargetStudent(student);
+    setPayTargetRow(row ?? null);
     setHistoricalMonth(monthKey);
     setHistoricalAmount('');
     setHistoricalNote('');
     setHistoricalOpen(true);
+  }
+
+  // Real outstanding balance for the selected archive month: subscription due
+  // minus the archive's own valid (non-deleted, positive) payment rows.
+  // Uses actual payment records — never the stale copied paid_fees snapshot.
+  function getOutstandingForArchiveMonth(student: ArchivedStudent, monthKey: string): number {
+    if (student.is_exempt) return 0;
+    const due = student.total_fees ?? 0;
+    if (due <= 0) return 0;
+    const row = payTargetRow && payTargetRow.archive_month === monthKey
+      ? payTargetRow
+      : archives.find((a) => a.archive_month === monthKey);
+    const paid = row ? getPaidAmountForStudent(row, student.id) : (student.paid_fees ?? 0);
+    return Math.max(0, due - paid);
   }
 
   async function handleHistoricalPayment() {
