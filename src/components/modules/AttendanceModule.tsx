@@ -50,6 +50,7 @@ import {
   fetchGroupMonthlyPaidMap,
   subscribeToAttendance,
   subscribeToSessions,
+  syncAbsenceToHomework,
 } from '@/lib/data';
 import { todayDateString, formatTime, formatArabicDate, formatCurrency, normalizePhoneForWhatsApp, openWhatsAppURL, parseScheduledHour, formatArabicTime } from '@/lib/format';
 import { exportToCSV, printDocument, buildAttendancePrintHTML, exportTableAsImage, buildMonthlyAttendanceHTML } from '@/lib/export';
@@ -538,6 +539,11 @@ export default function AttendanceModule({ groupId, students, groupName, stageNa
     };
     try {
       await upsertAttendance(student.id, groupId, status, existing?.notes ?? null, selectedDate, sessionId, status === 'late' ? (lateMinutes ?? existing?.late_minutes ?? null) : null);
+      // Absence auto-sync: mark this session's homework غائب/غائب بعذر for
+      // absent students; when absence is corrected, remove auto-set rows only.
+      if (sessionId) {
+        void syncAbsenceToHomework(student.id, sessionId, status).catch(() => { /* non-critical */ });
+      }
       setRecords((prev) => ({ ...prev, [student.id]: newRecord }));
       if (prevStatus !== 'unrecorded' && !silent) {
         showToastWithAction(`تم تغيير ${student.name} إلى ${STATUS_META[status]?.label ?? status}`, 'تراجع', () => setStatus(student, prevStatus));

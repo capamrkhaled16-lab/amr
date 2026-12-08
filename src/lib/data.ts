@@ -2951,6 +2951,76 @@ export async function deleteHomeworkStatus(
   emitHomeworkChanged(undefined, studentId);
 }
 
+// Marker note distinguishing auto-generated absence statuses from manual ones.
+// Manual statuses (any other note or null) are never overwritten or deleted.
+export const AUTO_ABSENCE_NOTE = 'مزامنة تلقائية للغياب';
+
+/**
+ * Absence auto-sync: when a student is marked غائب / غائب بعذر for a session,
+ * mark that session's homework غائب / غائب بعذر too — but only where no
+ * manual status exists (the auto marker is the only thing we overwrite).
+ * When absence is corrected to another status, remove only the auto-set rows,
+ * leaving manual grades and unrelated records untouched.
+ */
+export async function syncAbsenceToHomework(
+  studentId: string,
+  sessionId: string | null,
+  attendanceStatus: AttendanceStatus
+): Promise<void> {
+  if (!sessionId) return;
+  const { data: hws } = await supabase
+    .from('homework')
+    .select('id')
+    .eq('session_id', sessionId);
+  const hwIds = ((hws ?? []) as { id: string }[]).map((h) => h.id);
+  if (hwIds.length === 0) return;
+
+  if (attendanceStatus === 'absent' || attendanceStatus === 'excused_absence') {
+    const target: HomeworkStatusType = attendanceStatus === 'absent' ? 'absent' : 'excused';
+    const { data: existing } = await supabase
+      .from('homework_status')
+      .select('homework_id, status, teacher_note')
+      .eq('student_id', studentId)
+      .in('homework_id', hwIds);
+    const rows = (existing ?? []) as { homework_id: string; status: HomeworkStatusType; teacher_note: string | null }[];
+    for (const hwId of hwIds) {
+      const cur = rows.find((r) => r.homework_id === hwId);
+      if (cur && cur.teacher_note !== AUTO_ABSENCE_NOTE) continue; // manual — never overwrite
+      if (cur && cur.status === target) continue;
+      const { error } = await supabase
+        .from('homework_status')
+        .upsert({
+          homework_id: hwId,
+          student_id: studentId,
+          status: target,
+          teacher_note: AUTO_ABSENCE_NOTE,
+          recorded_at: new Date().toISOString(),
+        }, { onConflict: 'homework_id,student_id' });
+      if (!error) invalidateCache(`hw_status_${hwId}`);
+    }
+    emitHomeworkChanged(undefined, studentId);
+  } else {
+    // Corrected to present/late/makeup/unrecorded: remove only auto-set absence rows
+    const { data: existing } = await supabase
+      .from('homework_status')
+      .select('id, homework_id')
+      .eq('student_id', studentId)
+      .in('homework_id', hwIds)
+      .eq('teacher_note', AUTO_ABSENCE_NOTE)
+      .in('status', ['absent', 'excused']);
+    const rows = (existing ?? []) as { id: string; homework_id: string }[];
+    if (rows.length === 0) return;
+    const { error } = await supabase
+      .from('homework_status')
+      .delete()
+      .in('id', rows.map((r) => r.id));
+    if (!error) {
+      for (const r of rows) invalidateCache(`hw_status_${r.homework_id}`);
+      emitHomeworkChanged(undefined, studentId);
+    }
+  }
+}
+
 // ============ BEHAVIOR ============
 
 export async function fetchBehaviorEvals(
