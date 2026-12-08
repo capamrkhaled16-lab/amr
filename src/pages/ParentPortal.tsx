@@ -500,7 +500,7 @@ function PortalContent({
       const isPresent = rec.status === 'present';
       const isLate = rec.status === 'late';
       if (!isPresent && !isLate) {
-        events.push({ date: rec.attendance_date, title: rec.status === 'absent' ? 'غياب عن حصة' : 'غيب بعذر', kind: 'attendance', detail: rec.sessions?.title });
+        events.push({ date: rec.attendance_date, title: rec.status === 'absent' ? 'غياب عن حصة' : 'غائب بعذر', kind: 'attendance', detail: rec.sessions?.title });
       }
     }
     for (const ev of monthFilteredBehavior) {

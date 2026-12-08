@@ -248,7 +248,8 @@ export function HomeworkList({ homework, statuses, studentId }: { homework: Home
     late: { label: 'متأخر', tone: 'gold' },
     incomplete: { label: 'غير مكتمل', tone: 'red' },
     not_done: { label: 'لم يتم', tone: 'red' },
-    excused: { label: 'بعذر', tone: 'blue' },
+    absent: { label: 'غائب', tone: 'red' },
+    excused: { label: 'غائب بعذر', tone: 'blue' },
   };
   return (
     <section className={`${CARD} scroll-mt-32`}>
