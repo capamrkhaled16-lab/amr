@@ -37,6 +37,7 @@ import {
   Brain,
   FlaskConical,
   Bell,
+  TrendingUp,
 } from 'lucide-react';
 import FloatingActionButton from '@/components/ui/FloatingActionButton';
 import { useAuth } from '@/context/AuthContext';
@@ -104,6 +105,7 @@ const HealthScoreWidget = lazyWithRetry(() => import('@/components/dashboard/Hea
 const PlatformDataCheck = lazyWithRetry(() => import('@/components/dashboard/PlatformDataCheck'));
 const AskPlatform = lazyWithRetry(() => import('@/components/dashboard/AskPlatform'));
 const PlatformIntelligence = lazyWithRetry(() => import('@/components/dashboard/PlatformIntelligence'));
+const SmartAnalytics = lazyWithRetry(() => import('@/components/dashboard/SmartAnalytics'));
 const ExamLab = lazyWithRetry(() => import('@/components/exam-lab/ExamLab'));
 const ExamManagementDashboard = lazyWithRetry(() => import('@/components/dashboard/ExamManagementDashboard'));
 
@@ -130,6 +132,7 @@ type Tab =
   | 'data-check'
   | 'ask-platform'
   | 'intelligence'
+  | 'smart-analytics'
   | 'exam-lab'
   | 'exam-management'
   | 'settings';
@@ -154,6 +157,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: 'data-check', label: 'فحص المنصة', icon: <ShieldCheck size={16} /> },
   { id: 'ask-platform', label: 'اسأل المنصة', icon: <Bot size={16} /> },
   { id: 'intelligence', label: 'ذكاء المنصة', icon: <Brain size={16} /> },
+  { id: 'smart-analytics', label: 'التحليلات الذكية', icon: <TrendingUp size={16} /> },
   { id: 'exam-lab', label: 'معمل الاختبارات', icon: <FlaskConical size={16} /> },
   { id: 'exam-management', label: 'إدارة الامتحانات', icon: <ClipboardList size={16} /> },
   { id: 'assistants', label: 'إدارة المساعدين', icon: <UserRound size={16} /> },
@@ -1430,6 +1434,15 @@ export default function DashboardPage() {
               <Suspense fallback={null}>
                 <ErrorBoundary fallbackTitle="تعذّر تحميل ذكاء المنصة">
                   <PlatformIntelligence />
+                </ErrorBoundary>
+              </Suspense>
+            )}
+
+            {/* SMART ANALYTICS — real-data management dashboards */}
+            {tab === 'smart-analytics' && (
+              <Suspense fallback={null}>
+                <ErrorBoundary fallbackTitle="تعذّر تحميل التحليلات الذكية">
+                  <SmartAnalytics />
                 </ErrorBoundary>
               </Suspense>
             )}
